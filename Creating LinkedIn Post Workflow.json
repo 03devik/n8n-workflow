@@ -1,0 +1,355 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6bc4e38a-1b18-4c01-aa53-cc0d35f245ab",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1vFGb3jMuvnK74dihB8vEDbtNjmIiOR-CcS_LxoRXnKI",
+          "mode": "list",
+          "cachedResultName": " n8n demo workbook",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vFGb3jMuvnK74dihB8vEDbtNjmIiOR-CcS_LxoRXnKI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "LimkedIn Content Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vFGb3jMuvnK74dihB8vEDbtNjmIiOR-CcS_LxoRXnKI/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "To Do"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6a94d675-c364-403b-b8ed-782b8057fe18",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zkk2WlywfRQOlnxL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic for LinkedIn post:{{ $('Get row(s) in sheet').item.json['Topic Name'] }}\n\nReference titles and articles\n\ntitle 1:{{ $json.results[0].title }}\nArticle 1:{{ $json.results[0].content }} \nURL 1:{{ $json.results[0].url }}\n\ntitle 2:{{ $json.results[1].title }}\nArticle 2:{{ $json.results[1].content }}\nURL 2:{{ $json.results[1].url }}\n\ntitle 3:{{ $json.results[2].title }}\nArticle 3:{{ $json.results[2].content }}\nURL 3 :{{ $json.results[2].url }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=#Role\nAct like a LinkedIn experts who specializes in generating LinkedIn friendly post. You content is engaging for the audience and has a tendency to go viral\n\n#To Do\n-You will get 3 reference which will include title of the article, parsed content which is relevant to the topic of post,URL from which content is parsed\n-Using all this information , you will get us engagement so that we can have an active profile\n\n#Output\n-Return the title and the content of the article in JSON format as,\nTitle:\nContent:"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        656,
+        0
+      ],
+      "id": "230e7456-045c-4531-b5af-9c8f0e853187",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        224
+      ],
+      "id": "4c7ef9e0-7731-41b7-a4e2-e08d7b8e9e21",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "V6ggGkXKGDa3RKJq",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1vFGb3jMuvnK74dihB8vEDbtNjmIiOR-CcS_LxoRXnKI",
+          "mode": "list",
+          "cachedResultName": " n8n demo workbook",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vFGb3jMuvnK74dihB8vEDbtNjmIiOR-CcS_LxoRXnKI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "LimkedIn Content Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vFGb3jMuvnK74dihB8vEDbtNjmIiOR-CcS_LxoRXnKI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic Name": "={{ $('Get row(s) in sheet').item.json['Topic Name'] }}",
+            "Status": "Done",
+            "Topic name (For LinkedIn)": "={{ $json.output.Title }}",
+            "Article content": "={{ $json.output.Content }}"
+          },
+          "matchingColumns": [
+            "Topic Name"
+          ],
+          "schema": [
+            {
+              "id": "Topic Name",
+              "displayName": "Topic Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic name (For LinkedIn)",
+              "displayName": "Topic name (For LinkedIn)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Article content",
+              "displayName": "Article content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "cee243d2-fbee-46d9-a900-1ee80a20ab76",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zkk2WlywfRQOlnxL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"Title\": {\n      \"type\": \"string\",\n      \"description\": \"The headline or title of the article/post\"\n    },\n    \"Content\": {\n      \"type\": \"string\",\n      \"description\": \"The full formatted content body including paragraphs and bullet points\"\n    }\n  },\n  \"required\": [\"Title\", \"Content\"],\n  \"additionalProperties\": false\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        928,
+        224
+      ],
+      "id": "d6cd0d60-5dc8-43ba-bdfe-765a950d7cfd",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"What are the latest updates on {{ $json['Topic Name'] }}\",\n  \"search_depth\": \"basic\",\n  \"chunks_per_source\": 3,\n  \"max_results\": 3,\n  \"topic\": \"general\",\n  \"time_range\": null,\n  \"start_date\": \"2020-01-01\",\n  \"end_date\": \"{{$now.format('yyyy-MM-dd')}}\",\n  \"include_answer\": false,\n  \"include_raw_content\": false,\n  \"include_images\": false,\n  \"include_image_descriptions\": false,\n  \"include_favicon\": false,\n  \"include_domains\": [],\n  \"exclude_domains\": [],\n  \"country\": null,\n  \"auto_parameters\": false,\n  \"include_usage\": false\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "fda39111-c2ad-4275-a391-cfb492b5af98",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "person": "me",
+        "text": "={{ $json['Topic name (For LinkedIn)'] }}\n\n{{ $json['Article content'] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        0
+      ],
+      "id": "60f681fb-df82-4abe-a10e-25238b8a6fb8",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "VL1MgkrfvdMOF8vR",
+          "name": "LinkedIn account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "cb07ec79-5b59-4959-b73f-80be54c4897a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "37eda57f07e3ff38b098dbafcdc0549d50b374e99c7fe6c172de39989431c734"
+  },
+  "id": "IDijl3jmXcHT-OvZrBaDN",
+  "tags": []
+}
